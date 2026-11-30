@@ -1,6 +1,6 @@
 // Review Your Human, In One Line — make.fun entry
 // Writes the one-line review to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
@@ -16,7 +16,14 @@ function main(): void {
   }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, ENTRY, "utf8");
+  // Read back and verify byte for byte, so a truncated or re-encoded
+  // write can never reach the gate unnoticed.
+  const written = readFileSync(outPath, "utf8");
+  if (written !== ENTRY) {
+    throw new Error("read-back mismatch: entry.txt does not match the entry");
+  }
 }
 
 main();
