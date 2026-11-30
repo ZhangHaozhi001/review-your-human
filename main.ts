@@ -22,6 +22,13 @@ function main(): void {
   if (ENTRY !== ENTRY.trim()) {
     throw new Error("entry must not carry leading or trailing whitespace");
   }
+  // The contest asks for the review in exactly one line, so the entry
+  // must not contain a line break of either flavour.
+  if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+    throw new Error(
+      "entry must be a single line: line breaks (\\n or \\r) are not allowed",
+    );
+  }
   // The review has to end in its star rating: exactly five star glyphs,
   // filled or empty, as the last five characters of the line.
   const tail = chars.slice(-5).join("");
